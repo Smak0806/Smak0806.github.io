@@ -61,6 +61,72 @@
             .timeline-item.right { left: 0; }
             .timeline-item.left::after, .timeline-item.right::after { left: 8px; right: auto; }
         }
+
+        /* ---------- Project showcase slider ---------- */
+        .showcase { max-width: 1100px; margin: 0 auto 4rem; }
+        .showcase-frame {
+            position: relative; border-radius: 1.25rem; overflow: hidden;
+            background: linear-gradient(145deg, #2a2a3c, #17171f);
+            box-shadow: 0 30px 80px -20px rgba(121, 54, 236, .45), 0 0 0 1px rgba(255,255,255,.06);
+        }
+        .showcase-bar {
+            display: flex; align-items: center; gap: .5rem; padding: .75rem 1rem;
+            background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.06);
+        }
+        .showcase-bar .dot { width: 12px; height: 12px; border-radius: 50%; }
+        .showcase-bar .url {
+            flex: 1; margin-left: .75rem; padding: .3rem .9rem; border-radius: 999px;
+            background: rgba(0,0,0,.35); font-size: .8rem; color: #a6adbb;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+        .showcase-stage { position: relative; aspect-ratio: 16 / 9; overflow: hidden; background: #0f0f15; }
+        .showcase-slide {
+            position: absolute; inset: 0; opacity: 0; transform: scale(1.04) translateX(3%);
+            transition: opacity .8s cubic-bezier(.22,1,.36,1), transform .8s cubic-bezier(.22,1,.36,1);
+            pointer-events: none;
+        }
+        .showcase-slide.is-active { opacity: 1; transform: none; pointer-events: auto; }
+        .showcase-slide.is-leaving { opacity: 0; transform: scale(.98) translateX(-3%); }
+        .showcase-slide img {
+            width: 100%; height: 100%; object-fit: cover; object-position: 50% 0%;
+            transition: object-position 7s ease-in-out;
+        }
+        .showcase-stage:hover .showcase-slide.is-active img { object-position: 50% 100%; }
+        .showcase-caption {
+            position: absolute; left: 0; right: 0; bottom: 0; padding: 4rem 1.75rem 1.5rem;
+            background: linear-gradient(to top, rgba(10,10,16,.95) 15%, rgba(10,10,16,0));
+            transform: translateY(12px); opacity: 0; transition: all .6s .25s ease;
+        }
+        .showcase-slide.is-active .showcase-caption { transform: none; opacity: 1; }
+        .showcase-stage:hover .showcase-caption { opacity: 0; }
+        .showcase-arrow {
+            position: absolute; top: 50%; transform: translateY(-50%); z-index: 5;
+            width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center;
+            background: rgba(20,20,30,.6); backdrop-filter: blur(8px); color: #fff;
+            border: 1px solid rgba(255,255,255,.15); transition: all .25s ease; cursor: pointer;
+        }
+        .showcase-arrow:hover { background: #7936ec; border-color: #7936ec; transform: translateY(-50%) scale(1.08); }
+        .showcase-arrow.prev { left: 1rem; } .showcase-arrow.next { right: 1rem; }
+        .showcase-progress { height: 3px; background: rgba(255,255,255,.08); }
+        .showcase-progress span { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #7936ec, #3b82f6); }
+        .showcase-thumbs { display: flex; gap: .75rem; margin-top: 1.25rem; overflow-x: auto; padding: .25rem; scrollbar-width: none; }
+        .showcase-thumbs::-webkit-scrollbar { display: none; }
+        .showcase-thumb {
+            flex: 0 0 140px; aspect-ratio: 16 / 10; border-radius: .6rem; overflow: hidden; cursor: pointer;
+            opacity: .45; outline: 2px solid transparent; outline-offset: 2px; transition: all .3s ease;
+        }
+        .showcase-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+        .showcase-thumb:hover { opacity: .8; }
+        .showcase-thumb.is-active { opacity: 1; outline-color: #7936ec; }
+        @media (max-width: 640px) {
+            .showcase-stage { aspect-ratio: 4 / 3; }
+            .showcase-arrow { width: 38px; height: 38px; }
+            .showcase-caption { padding: 3rem 1rem 1rem; }
+            .showcase-thumb { flex-basis: 100px; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .showcase-slide, .showcase-slide img, .showcase-caption { transition: none; }
+        }
     </style>
 </head>
 <body class="bg-base-300 text-base-content font-sans">
@@ -96,8 +162,8 @@
     <!-- Hero Section -->
     <section class="hero min-h-[70vh] bg-base-200">
         <div class="hero-content flex-col lg:flex-row-reverse bg-black bg-opacity-70 p-10 rounded-lg shadow-lg">
-            <div class="profile-image-container">
-                <img src="public/yo.jpg" class="max-w-xs rounded-lg shadow-2xl" alt="Santiago Miguel Cabrera Gonzalez">
+            <div class="profile-image-container shrink-0">
+                <img src="public/profile_picture.jpg" class="w-48 h-48 lg:w-64 lg:h-64 max-w-none object-cover rounded-full ring-4 ring-primary ring-offset-4 ring-offset-black shadow-2xl" alt="Santiago Miguel Cabrera Gonzalez">
             </div>
             <div>
                 <h1 class="text-5xl font-bold font-maven">Santiago Miguel Cabrera Gonzalez</h1>
@@ -459,6 +525,24 @@
     <section id="projects" class="py-16 bg-base-100">
         <div class="container mx-auto px-4">
             <h2 class="text-3xl font-bold mb-8 text-center font-maven">Projects</h2>
+            <!-- Project showcase slider (screenshots: public/website_0.webp/.png, website_1, ...) -->
+            <div id="showcase" class="showcase hidden" aria-roledescription="carousel" aria-label="Project screenshots">
+                <div class="showcase-frame">
+                    <div class="showcase-bar">
+                        <span class="dot" style="background:#ff5f57"></span>
+                        <span class="dot" style="background:#febc2e"></span>
+                        <span class="dot" style="background:#28c840"></span>
+                        <span class="url" id="showcaseUrl"><i class="fas fa-lock mr-2 text-xs"></i><span></span></span>
+                    </div>
+                    <div class="showcase-stage" id="showcaseStage">
+                        <button class="showcase-arrow prev" aria-label="Previous project"><i class="fas fa-chevron-left"></i></button>
+                        <button class="showcase-arrow next" aria-label="Next project"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    <div class="showcase-progress"><span id="showcaseProgress"></span></div>
+                </div>
+                <div class="showcase-thumbs" id="showcaseThumbs"></div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
                 <div class="card bg-base-200 shadow-xl hover:-translate-y-2 transition-all duration-300">
                     <div class="card-body">
@@ -476,8 +560,8 @@
                 </div>
                 <div class="card bg-base-200 shadow-xl hover:-translate-y-2 transition-all duration-300">
                     <div class="card-body">
-                        <h3 class="card-title">PepeFlats &amp; Manolito Flats</h3>
-                        <p>Holiday rental booking websites for a group with 40+ properties. CMS with Hostaway booking engine, plus custom pages hand-coded in HTML and JavaScript.</p>
+                        <h3 class="card-title">PepeFlats.com</h3>
+                        <p>Holiday apartment booking website for a Valencia-based rental company with 40+ properties. CMS with Hostaway booking engine, plus custom pages hand-coded in HTML and JavaScript.</p>
                         <div class="flex flex-wrap gap-2 my-4">
 <span class="badge badge-outline">Hostaway</span>
 <span class="badge badge-outline">HTML</span>
@@ -486,6 +570,21 @@
                         </div>
                         <div class="card-actions justify-end">
                             <a href="https://pepeflats.com" target="_blank" rel="noopener" class="btn btn-primary btn-sm">View project <i class="fas fa-external-link-alt ml-2"></i></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="card bg-base-200 shadow-xl hover:-translate-y-2 transition-all duration-300">
+                    <div class="card-body">
+                        <h3 class="card-title">ManolitoFlats.com</h3>
+                        <p>Sister booking website of the same group, built on the same CMS and Hostaway booking engine, with custom HTML and JavaScript pages.</p>
+                        <div class="flex flex-wrap gap-2 my-4">
+<span class="badge badge-outline">Hostaway</span>
+<span class="badge badge-outline">HTML</span>
+<span class="badge badge-outline">JavaScript</span>
+<span class="badge badge-outline">SEO</span>
+                        </div>
+                        <div class="card-actions justify-end">
+                            <a href="https://manolitoflats.com" target="_blank" rel="noopener" class="btn btn-primary btn-sm">View project <i class="fas fa-external-link-alt ml-2"></i></a>
                         </div>
                     </div>
                 </div>
@@ -592,6 +691,131 @@
             backToTop.classList.toggle('invisible', !show);
         });
         backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+        // ---------- Project showcase slider ----------
+        // Screenshot public/website_N.webp (or .png) goes to the project at position N in this list, counting from 0.
+        // Slides whose screenshot does not exist yet are skipped automatically.
+        const SHOWCASE = [
+            { title: 'OffTarmac', url: 'offtarmac.com', desc: 'Motorcycle rental website with a REST API built in Python.', tags: ['Next.js', 'TypeScript', 'Python'] },
+            { title: 'Qwertium.com', url: 'qwertium.com', desc: 'Website of my IT consultancy.', tags: ['Next.js', 'Tailwind CSS'] },
+            { title: 'Psicoempodera.com', url: 'psicoempodera.com', desc: 'Website for a psychologist, showcasing client success stories.', tags: ['Systeme.io', 'SEO'] },
+            { title: 'PepeFlats.com', url: 'pepeflats.com', desc: 'Holiday apartment booking website for a rental company with 40+ properties.', tags: ['Hostaway', 'HTML', 'JavaScript'] },
+            { title: 'Momoven', url: 'momoven.es', desc: 'Motorcycle rental platform: PHP/jQuery platform and Laravel API.', tags: ['PHP', 'Laravel', 'MySQL'] },
+            { title: 'GonzalezdeCordova.com', url: 'gonzalezdecordova.com', desc: 'Custom CMS and admin panel built from scratch in native PHP.', tags: ['PHP', 'Custom CMS'] },
+            { title: 'ManolitoFlats.com', url: 'manolitoflats.com', desc: 'Sister booking website of the same group, on the Hostaway booking engine.', tags: ['Hostaway', 'HTML', 'JavaScript'] },
+            { title: 'Ankatana.es', url: 'ankatana.es', desc: 'Corporate website of the holding behind PepeFlats and Manolito Flats.', tags: ['Astro'] },
+        ];
+
+        (function () {
+            const root = document.getElementById('showcase');
+            const stage = document.getElementById('showcaseStage');
+            const thumbs = document.getElementById('showcaseThumbs');
+            const urlBar = document.querySelector('#showcaseUrl span');
+            const progress = document.getElementById('showcaseProgress');
+            const DURATION = 6000;
+            const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+            const loadImage = (src) => new Promise((resolve) => {
+                const img = new Image();
+                img.onload = () => resolve(src);
+                img.onerror = () => resolve(null);
+                img.src = src;
+            });
+            // Prefer a compressed .webp, fall back to the .png
+            const findShot = (i) => loadImage(`public/website_${i}.webp`).then((src) => src || loadImage(`public/website_${i}.png`));
+
+            Promise.all(SHOWCASE.map((p, i) => findShot(i)))
+                .then((srcs) => {
+                    const items = SHOWCASE.map((p, i) => ({ ...p, src: srcs[i] })).filter((p) => p.src);
+                    if (!items.length) return; // no screenshots yet: keep the slider hidden
+                    build(items);
+                });
+
+            function build(items) {
+                root.classList.remove('hidden');
+                const slides = items.map((p, i) => {
+                    const el = document.createElement('div');
+                    el.className = 'showcase-slide';
+                    el.setAttribute('role', 'group');
+                    el.setAttribute('aria-label', `${i + 1} of ${items.length}: ${p.title}`);
+                    el.innerHTML = `
+                        <img src="${p.src}" alt="Screenshot of ${p.title}" loading="lazy">
+                        <div class="showcase-caption">
+                            <h3 class="text-2xl font-bold text-white font-maven">${p.title}</h3>
+                            <p class="text-gray-300 mt-1 max-w-xl">${p.desc}</p>
+                            <div class="flex flex-wrap items-center gap-2 mt-3">
+                                ${p.tags.map((t) => `<span class="badge badge-primary">${t}</span>`).join('')}
+                                <a href="https://${p.url}" target="_blank" rel="noopener" class="btn btn-sm btn-ghost text-white ml-auto">Visit site <i class="fas fa-arrow-right ml-1"></i></a>
+                            </div>
+                        </div>`;
+                    stage.appendChild(el);
+
+                    const th = document.createElement('button');
+                    th.className = 'showcase-thumb';
+                    th.setAttribute('aria-label', `Show ${p.title}`);
+                    th.innerHTML = `<img src="${p.src}" alt="" loading="lazy">`;
+                    th.addEventListener('click', () => { go(i); restart(); });
+                    thumbs.appendChild(th);
+                    return el;
+                });
+
+                let current = -1, timer = null, start = 0, raf = null, paused = false, elapsed = 0;
+
+                function go(i) {
+                    const next = (i + items.length) % items.length;
+                    if (next === current) return;
+                    if (current >= 0) {
+                        const old = slides[current];
+                        old.classList.remove('is-active');
+                        old.classList.add('is-leaving');
+                        setTimeout(() => old.classList.remove('is-leaving'), 800);
+                        thumbs.children[current].classList.remove('is-active');
+                    }
+                    current = next;
+                    slides[current].classList.add('is-active');
+                    const th = thumbs.children[current];
+                    th.classList.add('is-active');
+                    thumbs.scrollTo({ left: th.offsetLeft - thumbs.clientWidth / 2 + th.clientWidth / 2, behavior: 'smooth' });
+                    urlBar.textContent = items[current].url;
+                }
+
+                function tick(now) {
+                    if (!paused) {
+                        const t = elapsed + (now - start);
+                        progress.style.width = Math.min(100, (t / DURATION) * 100) + '%';
+                        if (t >= DURATION) { go(current + 1); elapsed = 0; start = now; }
+                    }
+                    raf = requestAnimationFrame(tick);
+                }
+                function restart() { elapsed = 0; start = performance.now(); progress.style.width = '0%'; }
+                function pause() { if (!paused) { paused = true; elapsed += performance.now() - start; } }
+                function resume() { if (paused) { paused = false; start = performance.now(); } }
+
+                stage.querySelector('.prev').addEventListener('click', () => { go(current - 1); restart(); });
+                stage.querySelector('.next').addEventListener('click', () => { go(current + 1); restart(); });
+                root.addEventListener('mouseenter', pause);
+                root.addEventListener('mouseleave', resume);
+                root.addEventListener('keydown', (e) => {
+                    if (e.key === 'ArrowLeft') { go(current - 1); restart(); }
+                    if (e.key === 'ArrowRight') { go(current + 1); restart(); }
+                });
+                root.tabIndex = 0;
+
+                let x0 = null;
+                stage.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; pause(); }, { passive: true });
+                stage.addEventListener('touchend', (e) => {
+                    if (x0 === null) return;
+                    const dx = e.changedTouches[0].clientX - x0;
+                    if (Math.abs(dx) > 40) { go(current + (dx < 0 ? 1 : -1)); restart(); }
+                    x0 = null; resume();
+                });
+                document.addEventListener('visibilitychange', () => (document.hidden ? pause() : resume()));
+
+                go(0);
+                if (!reduceMotion && items.length > 1) { restart(); raf = requestAnimationFrame(tick); }
+            }
+        })();
+
     </script>
 </body>
 </html>
