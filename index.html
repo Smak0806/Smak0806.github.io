@@ -525,7 +525,7 @@
     <section id="projects" class="py-16 bg-base-100">
         <div class="container mx-auto px-4">
             <h2 class="text-3xl font-bold mb-8 text-center font-maven">Projects</h2>
-            <!-- Project showcase slider (screenshots: public/website_1.png, website_2.png, ...) -->
+            <!-- Project showcase slider (screenshots: public/website_0.webp/.png, website_1, ...) -->
             <div id="showcase" class="showcase hidden" aria-roledescription="carousel" aria-label="Project screenshots">
                 <div class="showcase-frame">
                     <div class="showcase-bar">
@@ -693,17 +693,17 @@
         backToTop.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
 
         // ---------- Project showcase slider ----------
-        // Screenshot i goes to the project at position i in this list (public/website_i.png).
+        // Screenshot public/website_N.webp (or .png) goes to the project at position N in this list, counting from 0.
         // Slides whose screenshot does not exist yet are skipped automatically.
         const SHOWCASE = [
-            { title: 'GonzalezdeCordova.com', url: 'gonzalezdecordova.com', desc: 'Custom CMS and admin panel built from scratch in native PHP.', tags: ['PHP', 'Custom CMS'] },
-            { title: 'PepeFlats.com', url: 'pepeflats.com', desc: 'Holiday apartment booking website for a rental company with 40+ properties.', tags: ['Hostaway', 'HTML', 'JavaScript'] },
-            { title: 'ManolitoFlats.com', url: 'manolitoflats.com', desc: 'Sister booking website of the same group, on the Hostaway booking engine.', tags: ['Hostaway', 'HTML', 'JavaScript'] },
-            { title: 'Qwertium.com', url: 'qwertium.com', desc: 'Website of my IT consultancy.', tags: ['Next.js', 'Tailwind CSS'] },
             { title: 'OffTarmac', url: 'offtarmac.com', desc: 'Motorcycle rental website with a REST API built in Python.', tags: ['Next.js', 'TypeScript', 'Python'] },
-            { title: 'Ankatana.es', url: 'ankatana.es', desc: 'Corporate website of the holding behind PepeFlats and Manolito Flats.', tags: ['Astro'] },
+            { title: 'Qwertium.com', url: 'qwertium.com', desc: 'Website of my IT consultancy.', tags: ['Next.js', 'Tailwind CSS'] },
             { title: 'Psicoempodera.com', url: 'psicoempodera.com', desc: 'Website for a psychologist, showcasing client success stories.', tags: ['Systeme.io', 'SEO'] },
+            { title: 'PepeFlats.com', url: 'pepeflats.com', desc: 'Holiday apartment booking website for a rental company with 40+ properties.', tags: ['Hostaway', 'HTML', 'JavaScript'] },
             { title: 'Momoven', url: 'momoven.es', desc: 'Motorcycle rental platform: PHP/jQuery platform and Laravel API.', tags: ['PHP', 'Laravel', 'MySQL'] },
+            { title: 'GonzalezdeCordova.com', url: 'gonzalezdecordova.com', desc: 'Custom CMS and admin panel built from scratch in native PHP.', tags: ['PHP', 'Custom CMS'] },
+            { title: 'ManolitoFlats.com', url: 'manolitoflats.com', desc: 'Sister booking website of the same group, on the Hostaway booking engine.', tags: ['Hostaway', 'HTML', 'JavaScript'] },
+            { title: 'Ankatana.es', url: 'ankatana.es', desc: 'Corporate website of the holding behind PepeFlats and Manolito Flats.', tags: ['Astro'] },
         ];
 
         (function () {
@@ -721,8 +721,10 @@
                 img.onerror = () => resolve(null);
                 img.src = src;
             });
+            // Prefer a compressed .webp, fall back to the .png
+            const findShot = (i) => loadImage(`public/website_${i}.webp`).then((src) => src || loadImage(`public/website_${i}.png`));
 
-            Promise.all(SHOWCASE.map((p, i) => loadImage(`public/website_${i + 1}.png`)))
+            Promise.all(SHOWCASE.map((p, i) => findShot(i)))
                 .then((srcs) => {
                     const items = SHOWCASE.map((p, i) => ({ ...p, src: srcs[i] })).filter((p) => p.src);
                     if (!items.length) return; // no screenshots yet: keep the slider hidden
